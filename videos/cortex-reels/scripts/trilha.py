@@ -17,7 +17,7 @@ SR = 44100
 BPM = 120
 BEAT = 60 / BPM
 STEP = BEAT / 4  # semicolcheia
-DUR = 30.0
+DUR = 38.0
 N = int(SR * DUR)
 rng = np.random.default_rng(7)
 
@@ -175,7 +175,7 @@ padrao_kick = [0, 3, 6, 10, 11, 14]  # em semicolcheias, por compasso de 16
 riff_808 = [(0, 0, 3), (6, 0, 2), (10, 3, 2), (14, -2, 2)]  # (passo, semitom, passos)
 riff_cow = [0, 3, 7, 3, 10, 7, 3, 5, 0, 3, 7, 3, 12, 10, 7, 5]
 add(impacto(2.5), 8.0, 1.0)
-for compasso in range(6):  # 8 → 20 s
+for compasso in range(10):  # 8 → 28 s
     t0 = 8.0 + compasso * 2.0
     for p in padrao_kick:
         add(kick(dist=3), t0 + p * STEP, 0.85)
@@ -193,16 +193,16 @@ for compasso in range(6):  # 8 → 20 s
     for s, st in enumerate(riff_cow):
         if (s + compasso) % 3 != 2:
             add(cowbell(st), t0 + s * STEP, 0.9, pan=0.25 if s % 2 else -0.25)
-# 20–21 s · virada: montagem rápida
+# 29–30 s · virada para o refrão
 for k in range(8):
-    add(kick(dist=3), 20.0 + k * STEP, 0.6 + k * 0.04)
-    add(clap(), 20.0 + k * STEP + STEP / 2, 0.5)
-add(riser(1.0), 20.0, 0.8)
+    add(kick(dist=3), 29.0 + k * STEP, 0.6 + k * 0.04)
+    add(clap(), 29.0 + k * STEP + STEP / 2, 0.5)
+add(riser(1.0), 29.0, 0.8)
 
-# 21–25 s · "Um corte. Tudo resolvido." — meio-tempo, pesado.
-add(impacto(2.5), 21.0, 1.0)
+# 30–34 s · "Um corte. Tudo resolvido." — meio-tempo, pesado.
+add(impacto(2.5), 30.0, 1.0)
 for compasso in range(2):
-    t0 = 21.0 + compasso * 2.0
+    t0 = 30.0 + compasso * 2.0
     add(kick(dist=3.5), t0, 0.95)
     add(kick(dist=3.5), t0 + 5 * STEP, 0.7)
     add(oito_oito(0, 1.2), t0, 1.0)
@@ -212,21 +212,31 @@ for compasso in range(2):
         add(hat(), t0 + s * STEP, 0.7)
     for s, st in enumerate(riff_cow[:8]):
         add(lowpass(cowbell(st), 1200) * 1.6, t0 + s * STEP * 2, 0.8)
-add(riser(1.0), 24.0, 0.9)
-add(reverso(0.5), 24.5, 0.7)
+add(riser(1.0), 33.0, 0.9)
+add(reverso(0.5), 33.5, 0.7)
 
-# 25–30 s · A marca. Impacto final e cauda.
-add(impacto(5.0), 25.0, 1.1)
-add(oito_oito(0, 3.5, glide=True), 25.0, 0.9)
-add(pad(5.0, (0, 3, 7, 12, 15)), 25.0, 0.6)
-add(cowbell(12, 0.6), 25.5, 0.5)
-add(cowbell(7, 0.6), 26.0, 0.4)
-add(cowbell(0, 1.2), 26.5, 0.35)
+# 34–38 s · A marca. Impacto final e cauda.
+add(impacto(5.0), 34.0, 1.1)
+add(oito_oito(0, 3.5, glide=True), 34.0, 0.9)
+add(pad(5.0, (0, 3, 7, 12, 15)), 34.0, 0.6)
+add(cowbell(12, 0.6), 34.5, 0.5)
+add(cowbell(7, 0.6), 35.0, 0.4)
+add(cowbell(0, 1.2), 35.5, 0.35)
+
+# Toques na tela (o vídeo mostra um quadrado azul no botão): um clique seco.
+def clique():
+    n = int(0.06 * SR)
+    t = np.arange(n) / SR
+    return (np.sin(2 * np.pi * 2400 * t) + highpass(rng.standard_normal(n)) * 0.6) * env(n, 0.0005, 0.012) * 0.5
+
+
+for t in (13.1, 14.1, 17.25, 18.35):
+    add(clique(), t, 1.0)
 
 # ---------------------------------------------------------------- master
 mix = np.stack([L, R])
 mix = np.tanh(mix * 0.45)  # cola e satura de leve
-fim = int(27.5 * SR)
+fim = int(36.5 * SR)
 mix[:, fim:] *= np.linspace(1, 0, N - fim) ** 1.5
 mix /= np.max(np.abs(mix)) * 1.12
 pcm = (mix.T * 32767).astype("<i2")
