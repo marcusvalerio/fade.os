@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="assets/vendor/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "Geist"; src: url("assets/fonts/Geist-Regular.woff2") format("woff2"); font-weight: 400; }
+      @font-face { font-family: "Geist"; src: url("assets/fonts/Geist-Medium.woff2") format("woff2"); font-weight: 500; }
+      @font-face { font-family: "Geist"; src: url("assets/fonts/Geist-SemiBold.woff2") format("woff2"); font-weight: 600; }
+      @font-face { font-family: "Panchang"; src: url("assets/fonts/Panchang-Variable.woff2") format("woff2"); font-weight: 200 800; }
+
+      :root {
+        --ink: #0A0A0B;
+        --azul: #3366FF;
+        --osso: #ECEFF2;
+        --apagado: rgba(236, 239, 242, 0.56);
+        --fio: rgba(236, 239, 242, 0.14);
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: #000; }
+      #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: var(--ink); color: var(--osso); font-family: "Geist", sans-serif; }
+      .cena { position: absolute; inset: 0; overflow: hidden; }
+      .abs { position: absolute; }
+      .marca { font-family: "Panchang", sans-serif; font-weight: 700; font-variation-settings: "wght" 700; letter-spacing: -0.03em; line-height: 1; }
+      .rotulo { font-size: 22px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--apagado); font-variant-numeric: tabular-nums; white-space: nowrap; }
+      .rotulo b { color: var(--azul); font-weight: 600; }
+
+      /* grade de construção */
+      .grade { position: absolute; inset: 0;
+        background-image:
+          linear-gradient(to right, var(--fio) 1px, transparent 1px),
+          linear-gradient(to bottom, var(--fio) 1px, transparent 1px);
+        background-size: 60px 60px; background-position: 0 0; }
+      .grade-fina { background-image:
+          linear-gradient(to right, rgba(236,239,242,.05) 1px, transparent 1px),
+          linear-gradient(to bottom, rgba(236,239,242,.05) 1px, transparent 1px);
+        background-size: 15px 15px; }
+      .guia-h { position: absolute; left: 0; right: 0; height: 2px; background: var(--azul); transform-origin: 0 50%; }
+      .guia-v { position: absolute; top: 0; bottom: 0; width: 2px; background: rgba(51,102,255,.55); transform-origin: 50% 0; }
+
+      /* HUD fixo */
+      .hud { position: absolute; inset: 0; pointer-events: none; z-index: 50; }
+      .canto { position: absolute; width: 36px; height: 36px; border-color: var(--osso); border-style: solid; opacity: .7; }
+      .grão { position: absolute; inset: -50%; opacity: .07; mix-blend-mode: overlay; z-index: 60; pointer-events: none;
+        background-image: url("assets/grao.png"); }
+      .flash { position: absolute; inset: 0; background: var(--osso); opacity: 0; z-index: 55; pointer-events: none; }
+      .flash-azul { background: var(--azul); }
+
+      /* cena 0 */
+      #q0 { position: absolute; left: 480px; top: 900px; width: 120px; height: 120px; background: var(--azul); }
+      .eco { position: absolute; left: 480px; top: 900px; width: 120px; height: 120px; border: 3px solid var(--azul); }
+
+      /* cena 1 — wordmark em construção */
+      #wm { position: absolute; left: 0; right: 0; top: 860px; display: flex; justify-content: center; align-items: baseline; font-size: 112px; }
+      #wm .l { display: inline-block; color: rgba(236, 239, 242, 0.16); outline: 2px dashed rgba(51,102,255,0); outline-offset: 0; }
+      #wm .q { position: relative; display: inline-block; width: 0.2em; height: 0.2em; margin-inline: 0.04em 0.044em; background: var(--azul); transform-origin: 50% 50%; }
+      .q-diag { position: absolute; inset: 0; }
+      .q-diag svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+      .cota { position: absolute; font-size: 4px; font-weight: 600; letter-spacing: .1em; color: var(--osso); white-space: nowrap; }
+
+      /* cena 2 — tipografia */
+      .linha { position: absolute; left: 0; right: 0; text-align: center; font-weight: 600; letter-spacing: -0.055em; line-height: .9; white-space: nowrap; }
+      /* Sem contorno: a Panchang é variável e o traço mostra as sobreposições
+         internas da fonte. O "vazado" é letra cheia em tom apagado. */
+      .vazado { color: rgba(236, 239, 242, 0.13); }
+      #t2.vazado { color: rgba(236, 239, 242, 0.32); }
+      .bloco { display: inline-block; background: var(--azul); color: var(--osso); padding: 0 .12em .06em; }
+
+      /* cena 3 — wireframe */
+      .wf { position: absolute; border: 2px solid rgba(236,239,242,.5); border-radius: 6px; }
+      .wf-azul { border-color: var(--azul); background: rgba(51,102,255,.12); }
+      .col { position: absolute; top: 0; bottom: 0; background: rgba(51,102,255,.07); }
+
+      /* telas */
+      .tela { position: absolute; display: block; border-radius: 22px; box-shadow: 0 0 0 1px rgba(236,239,242,.16), 0 60px 120px -30px rgba(0,0,0,.8); }
+      .palavra { position: absolute; left: -200px; right: -200px; text-align: center; font-size: 210px; line-height: .85; white-space: nowrap; }
+      .legenda { position: absolute; left: 64px; right: 64px; top: 560px; font-size: 64px; font-weight: 600; letter-spacing: -0.04em; line-height: 1.02; }
+      .legenda .azul { color: var(--azul); }
+      .num { position: absolute; left: 64px; top: 300px; }
+
+      /* cena 6 */
+      .fita { position: absolute; left: -400px; width: 2200px; height: 96px; display: flex; align-items: center; gap: 48px; font-family: "Panchang"; font-weight: 700; font-size: 44px; white-space: nowrap; letter-spacing: -.02em; }
+      .fita span::after { content: ""; display: inline-block; width: 18px; height: 18px; margin-left: 48px; background: currentColor; vertical-align: middle; }
+
+      /* cena 7 */
+      #wmf { position: absolute; left: 0; right: 0; top: 820px; display: flex; justify-content: center; align-items: baseline; font-size: 112px; }
+      #wmf .qf { display: inline-block; width: 0.2em; height: 0.2em; margin-inline: 0.04em 0.044em; background: var(--azul); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="30" data-width="1080" data-height="1920">
+
+      <!-- 0 · O quadrado ------------------------------------------------ -->
+      <div id="c0" class="cena clip" data-start="0" data-duration="2" data-track-index="0">
+        <div class="eco" id="e1"></div><div class="eco" id="e2"></div><div class="eco" id="e3"></div>
+        <div id="q0"></div>
+        <p class="rotulo abs" id="r0" style="left:0;right:0;top:1100px;text-align:center">Sistema operacional para barbearias</p>
+      </div>
+
+      <!-- 1 · A construção da marca ------------------------------------- -->
+      <div id="c1" class="cena clip" data-start="2" data-duration="6" data-track-index="0">
+        <div id="c1cam" class="cena">
+          <div class="grade grade-fina" id="g1f"></div>
+          <div class="grade" id="g1"></div>
+          <div class="guia-v" style="left:120px" id="gv1"></div>
+          <div class="guia-v" style="left:958px" id="gv2"></div>
+          <div class="guia-h" style="top:944px" id="gbase"></div>
+          <div class="guia-h" style="top:862px" id="gcap"></div>
+          <p class="rotulo abs" style="left:64px;top:962px" id="lb1"><b>■</b> Baseline</p>
+          <p class="rotulo abs" style="right:64px;top:818px" id="lb2">Cap height <b>1.00</b></p>
+          <p class="rotulo abs" style="left:64px;top:300px" id="lb3"><b>01</b> / Construção da marca</p>
+          <p class="rotulo abs" style="left:64px;top:1180px" id="lb4">Panchang 700 · tracking −3%</p>
+          <p class="rotulo abs" style="left:64px;top:1222px" id="lb5">Símbolo = <b>0.20 em</b> · o mesmo quadrado do produto</p>
+          <p class="rotulo abs" style="right:64px;top:1480px" id="lb6">Grade 60 · 15</p>
+          <div id="wm" class="marca">
+            <span class="l">C</span><span class="l">O</span><span class="l">R</span><span class="l">T</span><span class="l">E</span><span class="l">X</span><span class="q" id="q1"><span class="q-diag" id="qd"><svg viewBox="0 0 10 10" preserveAspectRatio="none"><path d="M0 0L10 10M10 0L0 10" stroke="#ECEFF2" stroke-width=".12" fill="none"/><rect x="0" y="0" width="10" height="10" fill="none" stroke="#ECEFF2" stroke-width=".12"/></svg><span class="cota" style="left:0;top:-7px">0.20 EM</span><span class="cota" style="left:11px;top:3px">1 : 1</span></span></span><span class="l">O</span><span class="l">S</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2 · Sistema operacional da barbearia -------------------------- -->
+      <div id="c2" class="cena clip" data-start="8" data-duration="2" data-track-index="0">
+        <div class="grade" style="opacity:.5"></div>
+        <p class="linha" id="t1" style="top:560px;font-size:176px">SISTEMA</p>
+        <p class="linha vazado" id="t2" style="top:740px;font-size:150px">OPERACIONAL</p>
+        <p class="linha" id="t3" style="top:900px;font-size:150px;color:var(--apagado)">DA</p>
+        <p class="linha" id="t4" style="top:1060px;font-size:160px"><span class="bloco">BARBEARIA</span></p>
+      </div>
+
+      <!-- 3 · A grade do sistema ---------------------------------------- -->
+      <div id="c3" class="cena clip" data-start="10" data-duration="3" data-track-index="0">
+        <div id="c3cam" class="cena">
+          <div class="col" style="left:60px;width:60px"></div><div class="col" style="left:180px;width:60px"></div>
+          <div class="col" style="left:300px;width:60px"></div><div class="col" style="left:420px;width:60px"></div>
+          <div class="col" style="left:540px;width:60px"></div><div class="col" style="left:660px;width:60px"></div>
+          <div class="col" style="left:780px;width:60px"></div><div class="col" style="left:900px;width:60px"></div>
+          <p class="rotulo abs" style="left:64px;top:300px"><b>02</b> / A grade do sistema</p>
+          <div id="wfbox" class="abs" style="left:60px;top:620px;width:960px;height:658px">
+            <div class="wf" id="w0" style="inset:0"></div>
+            <div class="wf" id="w1" style="left:0;top:0;width:70px;bottom:0"></div>
+            <div class="wf" id="w2" style="left:100px;top:28px;width:200px;height:44px"></div>
+            <div class="wf wf-azul" id="w3" style="right:28px;top:28px;width:250px;height:52px"></div>
+            <div class="wf" id="w4" style="left:100px;top:106px;width:194px;height:128px"></div>
+            <div class="wf wf-azul" id="w5" style="left:306px;top:106px;width:194px;height:128px"></div>
+            <div class="wf" id="w6" style="left:512px;top:106px;width:194px;height:128px"></div>
+            <div class="wf" id="w7" style="left:718px;top:106px;width:214px;height:128px"></div>
+            <div class="wf" id="w8" style="left:70px;top:378px;right:0;height:84px"></div>
+            <div class="wf wf-azul" id="w9" style="left:70px;top:462px;right:0;height:86px"></div>
+            <div class="wf" id="w10" style="left:70px;top:548px;right:0;height:86px"></div>
+            <img class="tela" id="real" src="assets/telas/agenda-s3.png" style="left:0;top:0;width:960px" alt="" />
+          </div>
+          <p class="rotulo abs" style="left:64px;top:1320px" id="wl1">Trilho 52 · raio 8 · grade 4</p>
+          <p class="rotulo abs" style="left:64px;top:1362px" id="wl2"><b>■</b> O quadrado marca onde você está</p>
+        </div>
+      </div>
+
+      <!-- 4 · O sistema funcionando ------------------------------------ -->
+      <div id="c4" class="cena clip" data-start="13" data-duration="6" data-track-index="0">
+        <div class="grade" style="opacity:.35"></div>
+        <div class="cena" id="s1">
+          <p class="palavra marca vazado" style="top:350px;font-size:170px">AGENDA</p>
+          <img class="tela" id="i1" src="assets/telas/agenda-s3.png" style="left:40px;top:760px;width:1400px" alt="" />
+          <p class="legenda" id="l1">O dia inteiro,<br /><span class="azul">em ordem.</span></p>
+        </div>
+        <div class="cena" id="s2">
+          <p class="palavra marca vazado" style="top:380px;font-size:94px">ATENDIMENTO</p>
+          <img class="tela" id="i2" src="assets/telas/atendimento.png" style="left:40px;top:760px;width:1400px" alt="" />
+          <img class="tela" id="i2m" src="assets/telas/modal.png" style="left:300px;top:820px;width:600px" alt="" />
+          <p class="legenda" id="l2">Serviço e produto,<br /><span class="azul">fechados juntos.</span></p>
+        </div>
+        <div class="cena" id="s3">
+          <p class="palavra marca vazado" style="top:350px;font-size:200px">CAIXA</p>
+          <img class="tela" id="i3" src="assets/telas/caixa-depois.png" style="left:40px;top:740px;width:1300px" alt="" />
+          <p class="legenda" id="l3">O saldo esperado<br /><span class="azul">se escreve sozinho.</span></p>
+        </div>
+        <div class="cena" id="s4">
+          <p class="palavra marca vazado" style="top:380px;font-size:145px">NÚMEROS</p>
+          <img class="tela" id="i4" src="assets/telas/inicio.png" style="left:40px;top:780px;width:1500px" alt="" />
+          <p class="legenda" id="l4">A semana inteira<br /><span class="azul">numa tela.</span></p>
+        </div>
+        <div class="cena" id="s5">
+          <p class="palavra marca vazado" style="top:380px;font-size:125px">CLIENTES</p>
+          <img class="tela" id="i5" src="assets/telas/clientes.png" style="left:60px;top:800px;width:1300px" alt="" />
+          <p class="legenda" id="l5">Quem está na hora<br /><span class="azul">de voltar.</span></p>
+        </div>
+        <div class="cena" id="s6">
+          <p class="palavra marca vazado" style="top:380px;font-size:125px">NO BOLSO</p>
+          <img class="tela" id="i6" src="assets/telas/phone-profissional.png" style="left:290px;top:520px;width:500px;border-radius:70px" alt="" />
+          <p class="legenda" id="l6" style="top:1640px;text-align:center;left:0;right:0">O barbeiro na<br /><span class="azul">própria agenda.</span></p>
+        </div>
+        <p class="rotulo num" id="n4"><b>03</b> / O sistema funcionando</p>
+      </div>
+
+      <!-- 5 · Montagem -------------------------------------------------- -->
+      <div id="c5" class="cena clip" data-start="19" data-duration="2" data-track-index="0">
+        <div class="grade"></div>
+        <img class="tela m" src="assets/telas/agenda-s3.png" style="left:60px;top:660px;width:960px" alt="" />
+        <img class="tela m" src="assets/telas/modal.png" style="left:240px;top:690px;width:600px" alt="" />
+        <img class="tela m" src="assets/telas/caixa-depois.png" style="left:60px;top:620px;width:960px" alt="" />
+        <img class="tela m" src="assets/telas/phone-profissional.png" style="left:340px;top:560px;width:400px;border-radius:56px" alt="" />
+        <img class="tela m" src="assets/telas/inicio.png" style="left:60px;top:700px;width:960px" alt="" />
+        <img class="tela m" src="assets/telas/clientes.png" style="left:60px;top:760px;width:960px" alt="" />
+        <img class="tela m" src="assets/telas/atendimento.png" style="left:60px;top:760px;width:960px" alt="" />
+        <img class="tela m" src="assets/telas/agenda-s3.png" style="left:60px;top:660px;width:960px" alt="" />
+        <p class="linha marca" id="cont" style="top:1420px;font-size:120px">01</p>
+      </div>
+
+      <!-- 6 · Um corte. Tudo resolvido. -------------------------------- -->
+      <div id="c6" class="cena clip" data-start="21" data-duration="4" data-track-index="0">
+        <div class="cena" id="c6fundo" style="background:var(--azul)"></div>
+        <div class="fita" id="f1" style="top:360px;transform:rotate(-8deg);background:var(--ink);color:var(--osso)">
+          <span>AGENDA</span><span>ATENDIMENTO</span><span>CAIXA</span><span>CLIENTES</span><span>EQUIPE</span><span>ESTOQUE</span><span>COMISSÕES</span>
+        </div>
+        <div class="fita" id="f2" style="top:1460px;transform:rotate(6deg);background:var(--osso);color:var(--ink)">
+          <span>VENDAS</span><span>FINANCEIRO</span><span>AGENDA</span><span>CAIXA</span><span>CLIENTES</span><span>ATENDIMENTO</span>
+        </div>
+        <p class="linha marca" id="u1" style="top:700px;font-size:180px;color:var(--ink)">UM</p>
+        <p class="linha marca" id="u2" style="top:880px;font-size:180px;color:var(--ink)">CORTE.</p>
+        <p class="linha marca" id="u3" style="top:700px;font-size:180px">TUDO</p>
+        <p class="linha marca" id="u4" style="top:880px;font-size:118px">RESOLVIDO<span style="color:var(--azul)">.</span></p>
+      </div>
+
+      <!-- 7 · A marca --------------------------------------------------- -->
+      <div id="c7" class="cena clip" data-start="25" data-duration="5" data-track-index="0">
+        <div class="grade" id="g7"></div>
+        <div class="guia-h" style="top:904px;opacity:.6" id="g7b"></div>
+        <div id="wmf" class="marca"><span id="wn">CORTEX</span><span class="qf" id="q7"></span><span id="wo">OS</span></div>
+        <p class="abs" id="tag" style="left:0;right:0;top:1000px;text-align:center;font-size:46px;font-weight:500;letter-spacing:-.02em;color:var(--osso)">Sistema operacional para barbearias.</p>
+        <p class="rotulo abs" id="mods" style="left:0;right:0;top:1090px;text-align:center">Agenda · Atendimento · Caixa · Clientes · Equipe</p>
+        <p class="abs" id="nota" style="left:0;right:0;top:1440px;text-align:center;font-size:24px;color:var(--apagado)">Telas do CORTEX com dados de exemplo.</p>
+      </div>
+
+      <!-- HUD ----------------------------------------------------------- -->
+      <div class="hud clip" data-start="0" data-duration="30" data-track-index="1">
+        <div class="canto" style="left:40px;top:180px;border-width:3px 0 0 3px"></div>
+        <div class="canto" style="right:40px;top:180px;border-width:3px 3px 0 0"></div>
+        <div class="canto" style="left:40px;bottom:330px;border-width:0 0 3px 3px"></div>
+        <div class="canto" style="right:40px;bottom:330px;border-width:0 3px 3px 0"></div>
+        <p class="rotulo abs" style="left:92px;top:184px;font-size:18px">CORTEX<b>■</b>OS</p>
+        <p class="rotulo abs" id="tc" style="right:92px;top:184px;font-size:18px">00:00</p>
+        <div class="flash" id="fl"></div>
+        <div class="flash flash-azul" id="fla"></div>
+        <div class="grão" id="grao"></div>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        var B = 0.5; // um tempo a 120 BPM
+        var tl = gsap.timeline({ paused: true, defaults: { ease: "power3.out" } });
+        // Render quadro a quadro: nenhum fromTo aplica o "de" na montagem
+        // (senão o último escrito vence). O estado inicial de cada alvo vem
+        // de um set em 0 com o "de" do PRIMEIRO fromTo dele.
+        var vistos = new Set();
+        var cru = tl.fromTo.bind(tl);
+        function chave(a) { return typeof a === "string" ? a : Array.isArray(a) ? a.join("|") : a; }
+        tl.fromTo = function (alvo, de, para, t) {
+          var k = chave(alvo);
+          if (!vistos.has(k)) { vistos.add(k); tl.set(alvo, de, 0); }
+          return cru(alvo, de, Object.assign({ immediateRender: false }, para), t);
+        };
+        // Efeitos de golpe: partem do estado de repouso, sem set inicial.
+        function golpe(alvo, de, para, t) {
+          return cru(alvo, de, Object.assign({ immediateRender: false }, para), t);
+        }
+        function flash(t, forte, azul) {
+          golpe(azul ? "#fla" : "#fl", { opacity: forte || 0.85 }, { opacity: 0, duration: 0.22, ease: "power2.out" }, t);
+        }
+        function tremor(alvo, t, forca) {
+          var f = forca || 18;
+          golpe(alvo, { x: f, y: -f * 0.6 }, { x: 0, y: 0, duration: 0.35, ease: "elastic.out(1.2, 0.3)" }, t);
+        }
+        function punch(alvo, t, de) {
+          golpe(alvo, { scale: de || 1.12 }, { scale: 1, duration: 0.45, ease: "expo.out" }, t);
+        }
+
+        // HUD: contador e grão vivo (determinístico).
+        var tc = document.getElementById("tc");
+        var obj = { s: 0 };
+        tl.to(obj, { s: 30, duration: 30, ease: "none", onUpdate: function () {
+          var s = obj.s; tc.textContent = "00:" + String(Math.floor(s)).padStart(2, "0") + "." + String(Math.floor((s % 1) * 24)).padStart(2, "0");
+        } }, 0);
+        for (var g = 0; g < 120; g++) {
+          tl.set("#grao", { x: ((g * 73) % 200) - 100, y: ((g * 131) % 200) - 100 }, g * 0.25);
+        }
+
+        // 0 · O quadrado (0–2) ------------------------------------------
+        tl.fromTo("#q0", { scale: 0, rotation: -45 }, { scale: 1.6, rotation: 0, duration: 0.14, ease: "power4.out" }, 0.5);
+        tl.to("#q0", { scale: 1, duration: 0.5, ease: "elastic.out(1, 0.4)" }, 0.64);
+        flash(0.5, 0.9, true);
+        tremor("#c0", 0.5, 30);
+        ["#e1", "#e2", "#e3"].forEach(function (e, i) {
+          tl.fromTo(e, { scale: 1, opacity: 0.9 }, { scale: 6 + i * 2, opacity: 0, duration: 1.1, ease: "expo.out" }, 0.55 + i * 0.5);
+        });
+        tl.fromTo("#q0", { scale: 1.25 }, { scale: 1, duration: 0.3 }, 1.5);
+        tl.fromTo("#r0", { opacity: 0, scaleX: 1.6 }, { opacity: 1, scaleX: 1, duration: 0.9 }, 0.9);
+        tl.to("#q0", { scaleX: 9, scaleY: 0.12, duration: 0.25, ease: "power4.in" }, 1.75);
+
+        // 1 · Construção da marca (2–8) --------------------------------
+        tl.fromTo("#g1", { clipPath: "inset(0 0 100% 0)" }, { clipPath: "inset(0 0 0% 0)", duration: 0.9, ease: "power2.inOut" }, 2.0);
+        tl.fromTo("#g1f", { opacity: 0 }, { opacity: 1, duration: 1 }, 2.3);
+        tl.fromTo("#gbase", { scaleX: 0 }, { scaleX: 1, duration: 0.5, ease: "expo.inOut" }, 2.5);
+        tl.fromTo("#gcap", { scaleX: 0, transformOrigin: "100% 50%" }, { scaleX: 1, duration: 0.5, ease: "expo.inOut" }, 2.75);
+        tl.fromTo(["#gv1", "#gv2"], { scaleY: 0 }, { scaleY: 1, duration: 0.6, ease: "expo.inOut", stagger: 0.12 }, 3.0);
+        tl.fromTo(["#lb3", "#lb1", "#lb2"], { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.4, stagger: 0.25 }, 2.6);
+        // letras: contorno, uma por semicolcheia, com a caixa de cada uma
+        tl.fromTo("#wm .l", { opacity: 0, y: 40, outlineColor: "rgba(51,102,255,0)" }, { opacity: 1, y: 0, outlineColor: "rgba(51,102,255,.9)", duration: 0.3, stagger: 0.125 }, 3.0);
+        tl.fromTo("#q1", { scale: 0 }, { scale: 9, duration: 0.4, ease: "back.out(2)" }, 3.75);
+        tl.fromTo("#qd", { opacity: 0 }, { opacity: 1, duration: 0.2 }, 3.95);
+        tl.fromTo(["#lb4", "#lb5"], { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.4, stagger: 0.2 }, 4.0);
+        // preenche: o contorno vira tinta
+        tl.to("#wm .l", { color: "#ECEFF2", outlineColor: "rgba(51,102,255,0)", duration: 0.12, stagger: 0.125, ease: "none" }, 4.5);
+        // o quadrado volta ao tamanho real, no lugar dele
+        tl.to("#qd", { opacity: 0, duration: 0.15 }, 5.4);
+        tl.to("#q1", { scale: 1, duration: 0.4, ease: "expo.in" }, 5.5);
+        flash(5.9, 0.6, true);
+        tremor("#wm", 5.9, 24);
+        tl.fromTo("#lb6", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 6.0);
+        tl.fromTo("#c1cam", { scale: 1 }, { scale: 1.18, duration: 1.9, ease: "power2.in" }, 6.0);
+        tl.to("#gbase", { scaleY: 3, duration: 0.2 }, 6.5);
+        // glitch no fim da virada
+        [7.0, 7.25, 7.5, 7.625, 7.75].forEach(function (t, i) {
+          tl.set("#wm", { x: (i % 2 ? -1 : 1) * (14 + i * 6), skewX: (i % 2 ? 8 : -8) }, t);
+          tl.set("#wm", { x: 0, skewX: 0 }, t + 0.06);
+        });
+        tl.set("#c1cam", { opacity: 0 }, 7.875);
+
+        // 2 · Sistema operacional da barbearia (8–10) -------------------
+        flash(8.0, 1);
+        tremor("#c2", 8.0, 34);
+        tl.fromTo("#t1", { x: -1100, skewX: -20 }, { x: 0, skewX: 0, duration: 0.35, ease: "expo.out" }, 8.0);
+        tl.fromTo("#t2", { x: 1100, skewX: 20 }, { x: 0, skewX: 0, duration: 0.35, ease: "expo.out" }, 8.5);
+        tl.fromTo("#t3", { scale: 3, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.3, ease: "expo.out" }, 9.0);
+        tl.fromTo("#t4", { y: 300, scaleY: 2, opacity: 0 }, { y: 0, scaleY: 1, opacity: 1, duration: 0.35, ease: "expo.out" }, 9.5);
+        tl.fromTo("#t4 .bloco", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.25, ease: "power4.out" }, 9.5);
+        flash(9.5, 0.5, true);
+        tl.to(["#t1", "#t2", "#t3", "#t4"], { scale: 1.06, duration: 0.5, ease: "power1.in" }, 9.5);
+
+        // 3 · A grade do sistema (10–13) -------------------------------
+        flash(10.0, 0.7);
+        tl.fromTo("#c3 .col", { scaleY: 0, transformOrigin: "50% 0" }, { scaleY: 1, duration: 0.5, stagger: 0.05, ease: "expo.out" }, 10.0);
+        var ws = ["#w0", "#w1", "#w2", "#w3", "#w4", "#w5", "#w6", "#w7", "#w8", "#w9", "#w10"];
+        ws.forEach(function (w, i) {
+          tl.fromTo(w, { clipPath: "inset(0 100% 100% 0)", opacity: 0 }, { clipPath: "inset(0 0% 0% 0)", opacity: 1, duration: 0.3, ease: "power3.out" }, 10.25 + i * 0.125);
+        });
+        tl.fromTo(["#wl1", "#wl2"], { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.4, stagger: 0.25 }, 10.5);
+        tl.fromTo("#real", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.5, ease: "expo.inOut" }, 11.9);
+        flash(12.0, 0.5, true);
+        tl.fromTo("#c3cam", { scale: 1 }, { scale: 1.12, duration: 1, ease: "power2.in" }, 12.0);
+        tl.to("#c3 .col", { opacity: 0, duration: 0.3 }, 12.2);
+
+        // 4 · O sistema funcionando (13–19), um corte a cada 2 tempos ---
+        var cenas = ["#s1", "#s2", "#s3", "#s4", "#s5", "#s6"];
+        var imgs = ["#i1", "#i2", "#i3", "#i4", "#i5", "#i6"];
+        var leg = ["#l1", "#l2", "#l3", "#l4", "#l5", "#l6"];
+        var pan = [-420, -420, -320, -520, -320, 0];
+        tl.set(cenas, { autoAlpha: 0 }, 0);
+        tl.fromTo("#n4", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 13.0);
+        cenas.forEach(function (c, i) {
+          var t = 13 + i;
+          tl.set(cenas, { autoAlpha: 0 }, t);
+          tl.set(c, { autoAlpha: 1 }, t);
+          flash(t, i % 2 ? 0.55 : 0.8, i % 2 === 1);
+          tremor(c, t, 22);
+          tl.fromTo(c + " .palavra", { x: i % 2 ? 260 : -260, opacity: 0 }, { x: i % 2 ? -80 : 80, opacity: 1, duration: 1, ease: "power2.out" }, t);
+          if (i < 5) {
+            tl.fromTo(imgs[i], { x: 0, scale: 1.25, rotation: i % 2 ? 2.5 : -2.5 }, { x: pan[i], scale: 1, rotation: 0, duration: 1, ease: "power3.out" }, t);
+          } else {
+            tl.fromTo(imgs[i], { y: 500, rotation: -12, scale: 0.8 }, { y: 0, rotation: -3, scale: 1, duration: 0.5, ease: "back.out(1.4)" }, t);
+            tl.to(imgs[i], { rotation: 3, duration: 0.5, ease: "power1.inOut" }, t + 0.5);
+          }
+          tl.fromTo(leg[i] + " .azul", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.3, ease: "power3.out" }, t + 0.25);
+          tl.fromTo(leg[i], { y: 60, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35 }, t + 0.05);
+        });
+        // o modal cai em cima do atendimento no contratempo
+        tl.fromTo("#i2m", { y: -900, rotation: 8 }, { y: 0, rotation: -2, duration: 0.3, ease: "expo.out" }, 14.5);
+        tremor("#s2", 14.5, 16);
+        // no caixa, o saldo pulsa no 2º tempo
+        punch("#i3", 15.5, 1.06);
+
+        // 5 · Montagem (19–21) ------------------------------------------
+        var m = document.querySelectorAll("#c5 .m");
+        tl.set(m, { autoAlpha: 0 }, 0);
+        var cont = document.getElementById("cont");
+        var tempos = [19, 19.25, 19.5, 19.75, 20, 20.125, 20.25, 20.375, 20.5, 20.625, 20.75, 20.875];
+        tempos.forEach(function (t, i) {
+          var el = m[i % m.length];
+          tl.set(m, { autoAlpha: 0 }, t);
+          tl.fromTo(el, { autoAlpha: 1, scale: 1.3 + (i % 3) * 0.1, rotation: ((i * 37) % 11) - 5 }, { scale: 1, rotation: 0, duration: 0.25, ease: "expo.out" }, t);
+          if (i % 2 === 0) flash(t, 0.35, i % 4 === 0);
+        });
+        var c2 = { t: 19 };
+        tl.to(c2, { t: 21, duration: 2, ease: "none", onUpdate: function () {
+          var n = 0; tempos.forEach(function (x, i) { if (c2.t >= x) n = i + 1; });
+          cont.textContent = String(Math.max(n, 1)).padStart(2, "0");
+        } }, 19);
+        tl.fromTo("#cont", { scale: 1.4 }, { scale: 1, duration: 2, ease: "power2.out" }, 19);
+
+        // 6 · Um corte. Tudo resolvido. (21–25) -------------------------
+        flash(21.0, 1);
+        tremor("#c6", 21.0, 40);
+        tl.fromTo("#f1", { x: 0 }, { x: -700, duration: 4, ease: "none" }, 21.0);
+        tl.fromTo("#f2", { x: -700 }, { x: 0, duration: 4, ease: "none" }, 21.0);
+        tl.fromTo("#u1", { scale: 4, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.3, ease: "expo.out" }, 21.0);
+        tl.fromTo("#u2", { scale: 4, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.3, ease: "expo.out" }, 22.0);
+        tremor("#c6", 22.0, 26);
+        tl.to(["#u1", "#u2"], { scale: 1.08, duration: 1, ease: "power1.in" }, 22.0);
+        tl.set(["#u1", "#u2"], { autoAlpha: 0 }, 23.0);
+        tl.set("#c6fundo", { background: "#0A0A0B" }, 23.0);
+        tl.set("#f1", { background: "#3366FF" }, 23.0);
+        flash(23.0, 0.9, true);
+        tl.fromTo("#u3", { autoAlpha: 0, y: -200 }, { autoAlpha: 1, y: 0, duration: 0.3, ease: "expo.out" }, 23.0);
+        tl.fromTo("#u4", { autoAlpha: 0, y: 200 }, { autoAlpha: 1, y: 0, duration: 0.3, ease: "expo.out" }, 23.5);
+        tremor("#c6", 23.5, 26);
+        tl.to(["#u3", "#u4"], { scale: 0.9, opacity: 0, duration: 0.5, ease: "power4.in" }, 24.5);
+
+        // 7 · A marca (25–30) -------------------------------------------
+        flash(25.0, 1, true);
+        tl.fromTo("#g7", { opacity: 0.8 }, { opacity: 0.25, duration: 3 }, 25.0);
+        tl.fromTo("#g7b", { scaleX: 0 }, { scaleX: 1, duration: 0.6, ease: "expo.out" }, 25.0);
+        tl.fromTo("#q7", { scale: 0 }, { scale: 6, duration: 0.15, ease: "power2.out" }, 25.0);
+        tl.to("#q7", { scale: 1, duration: 0.55, ease: "expo.out" }, 25.15);
+        tl.fromTo("#wn", { clipPath: "inset(0 0 0 100%)", x: 60 }, { clipPath: "inset(0 0 0 0%)", x: 0, duration: 0.6, ease: "expo.out" }, 25.2);
+        tl.fromTo("#wo", { clipPath: "inset(0 100% 0 0)", x: -60 }, { clipPath: "inset(0 0% 0 0)", x: 0, duration: 0.6, ease: "expo.out" }, 25.25);
+        tremor("#wmf", 25.0, 30);
+        tl.fromTo("#tag", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.7 }, 25.8);
+        tl.fromTo("#mods", { opacity: 0, scaleX: 1.5 }, { opacity: 1, scaleX: 1, duration: 0.8 }, 26.4);
+        tl.fromTo("#nota", { opacity: 0 }, { opacity: 1, duration: 0.6 }, 27.0);
+        tl.fromTo("#c7", { scale: 1 }, { scale: 1.04, duration: 5, ease: "none" }, 25.0);
+        tl.to("#c7", { opacity: 0, duration: 0.8, ease: "power2.in" }, 29.2);
+
+        window.__timelines = window.__timelines || {};
+        window.__timelines["main"] = tl;
+      })();
+    </script>
+  </body>
+</html>

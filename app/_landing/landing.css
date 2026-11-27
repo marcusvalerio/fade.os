@@ -350,14 +350,20 @@
     0 0 0 1px rgb(0 0 0 / 20%);
 }
 
+/* O trilho acompanha a altura da tela; não a define. Em janela baixa o
+   rodapé (Configurações, Ajuda, sino, conta) fica para fora, como num print. */
 .lp-window-rail {
-  grid-row: 1 / span 2;
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  width: 3.25rem;
+  overflow: hidden;
   background: var(--shell-bg);
   border-right: 1px solid var(--shell-border);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.375rem;
+  gap: 0.25rem;
   padding-block: 0.75rem 0.625rem;
 }
 
@@ -375,8 +381,9 @@
   position: relative;
   display: grid;
   place-items: center;
+  flex-shrink: 0;
   width: 1.875rem;
-  height: 1.625rem;
+  height: 1.5rem;
   border-radius: var(--radius-sm);
   color: var(--shell-muted);
 }
@@ -403,6 +410,7 @@
 }
 
 .lp-window-body {
+  grid-column: 2;
   grid-row: 1 / span 2;
   min-width: 0;
   background: var(--background);
@@ -431,6 +439,7 @@
   }
 
   .lp-window-body {
+    grid-column: 1;
     grid-row: auto;
   }
 }

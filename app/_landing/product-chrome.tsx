@@ -84,7 +84,7 @@ export function ProductWindow({
             <CortexMark size={11} />
           </span>
           {GRUPOS.map((grupo, g) => (
-            <span key={g} className="flex flex-col items-center gap-px">
+            <span key={g} className="flex flex-col items-center">
               {g > 0 && <span aria-hidden className="lp-window-rail-fio" />}
               {grupo.map(({ area: a, Icone }, i) => (
                 <span key={i} className="lp-window-rail-item" data-active={a && a === area ? "" : undefined}>
@@ -93,7 +93,7 @@ export function ProductWindow({
               ))}
             </span>
           ))}
-          <span className="mt-auto flex flex-col items-center gap-px pt-2 border-t border-shell-border">
+          <span className="mt-auto flex flex-col items-center pt-1.5 border-t border-shell-border">
             <span className="lp-window-rail-item"><IconeConfiguracoes className="size-3.5" /></span>
             <span className="lp-window-rail-item"><IconeAjuda className="size-3.5" /></span>
             <span className="lp-window-rail-item relative">

@@ -73,8 +73,8 @@ correspondente entra em `docs/landing-promessas.md`.
 - **O quê:** usar o vídeo "CORTEX em ação" (`videos/cortex-em-acao`) num lugar
   visível, logo depois do topo ou no botão "Ver demonstração".
 - **Cuidado:** carregar só quando a pessoa der play (o arquivo é pesado).
-- **Antes:** regravar o vídeo — ele é anterior ao redesenho (menu antigo,
-  topo escuro, sem barra de abas no celular).
+- **Atenção:** o vídeo foi regravado com as telas atuais, mas a moldura dele
+  ainda usa as cores antigas da marca (fundo #041723, azul #0093D6).
 
 ### 5. "Pedir acesso" sempre visível no celular
 - **O quê:** em telas com menos de ~380px o botão some do menu do topo.

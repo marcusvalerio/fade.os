@@ -60,6 +60,12 @@ await page.waitForTimeout(600);
 const positions = {};
 
 async function shot(name, selector, targets = {}, prepare) {
+  // Peça que a landing não mostra mais (o Hero antigo com o celular do
+  // cliente): mantém a captura anterior em assets/.
+  if ((await page.locator(selector).count()) === 0) {
+    console.log(name, "— não está na landing atual; mantida a captura anterior");
+    return;
+  }
   if (prepare) await page.evaluate(prepare);
   await page.waitForTimeout(250);
   const el = page.locator(selector).first();
