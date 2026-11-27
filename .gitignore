@@ -5,3 +5,7 @@ node_modules
 tsconfig.tsbuildinfo
 supabase/.temp/
 .env.local
+
+# Cópias dos vídeos para baixar
+/cortex-reels.mp4
+/cortex-em-acao.mp4
