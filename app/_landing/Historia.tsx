@@ -93,7 +93,7 @@ function Palco({ passo, id, isolado = false }: { passo: number; id?: string; iso
         <div className="lp-layer" {...quando(4)}>
           <div className="relative">
             <ProductWindow
-              area="agenda"
+              area="atendimento"
               descricao="Atendimento de Bruno Alves em andamento: Corte + Barba por R$ 75 e uma pomada por R$ 37, total R$ 112, fechado em dinheiro no modal Fechar atendimento."
             >
               <AtendimentoDaHistoria />
@@ -108,7 +108,7 @@ function Palco({ passo, id, isolado = false }: { passo: number; id?: string; iso
       {mostra("caixa") && (
         <div className="lp-layer" {...quando(5)}>
           <ProductWindow
-            area="negocio"
+            area="caixa"
             descricao="Caixa do balcão: o saldo esperado sobe de R$ 445 para R$ 557 com a venda de R$ 112 em dinheiro, e a comissão de R$ 30 de Diego aparece como devida."
           >
             <CaixaDaHistoria />

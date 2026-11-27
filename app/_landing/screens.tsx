@@ -8,6 +8,7 @@ import { Kpi } from "@/app/(app)/dashboard/blocks";
 import { DateWindowNav } from "@/app/(app)/agenda/DateWindowNav";
 import { formatCurrency, formatMinutes } from "@/lib/format";
 import { SeloConfirmado } from "@/components/ui/selo-confirmado";
+import { TopoCelular, AbasCelular } from "./product-chrome";
 
 /**
  * Telas reais do CORTEX reconstruídas para a landing.
@@ -580,7 +581,7 @@ export function AgendamentoConfirmado({ hora = "14:30" }: { hora?: string }) {
   );
 }
 
-/** O app no celular do profissional: header escuro da barbearia + a Agenda. */
+/** O app no celular do profissional: a faixa do topo + a Agenda. */
 export function AgendaDoProfissional() {
   const linhas: LinhaAgenda[] = [
     { hora: "09:30", duracao: 60, cliente: "Bruno Alves", servico: "Corte + Barba", profissional: "Diego", preco: 75, status: "Em atendimento", tom: "warning", trilho: "signal" },
@@ -589,16 +590,9 @@ export function AgendaDoProfissional() {
     { hora: "16:00", duracao: 45, cliente: "Lucas Prado", servico: "Barba Completa", profissional: "Diego", preco: 55, status: "Agendado", tom: "neutral" },
   ];
   return (
-    <div className="min-h-full">
-      <div className="flex items-center gap-3 px-5 py-3 border-b" style={{ background: "var(--shell-bg)", borderColor: "var(--shell-border)" }}>
-        <span aria-hidden className="flex flex-col gap-0.75 text-shell-foreground">
-          <span className="block h-px w-4 bg-current" />
-          <span className="block h-px w-4 bg-current" />
-          <span className="block h-px w-4 bg-current" />
-        </span>
-        <span className="text-body-sm font-medium text-shell-foreground">Sua Barbearia</span>
-        <span className="ml-auto text-caption text-shell-muted">Diego</span>
-      </div>
+    <div className="min-h-full pb-20">
+      <TopoCelular />
+      <AbasCelular ativa="Agenda" />
       <div className="px-5 pt-5">
         <p className="text-page-title text-foreground">Agenda</p>
         <div className="mt-4">
@@ -788,25 +782,12 @@ export const MODULOS_DO_PULSO: { chave: string; conteudo: React.ReactNode }[] = 
 // No celular — atendimento e cliente, como o profissional vê
 // ---------------------------------------------------------------------------
 
-function HeaderCelular({ quem = "Diego" }: { quem?: string }) {
-  return (
-    <div className="flex items-center gap-3 px-5 py-3 border-b" style={{ background: "var(--shell-bg)", borderColor: "var(--shell-border)" }}>
-      <span aria-hidden className="flex flex-col gap-0.75 text-shell-foreground">
-        <span className="block h-px w-4 bg-current" />
-        <span className="block h-px w-4 bg-current" />
-        <span className="block h-px w-4 bg-current" />
-      </span>
-      <span className="text-body-sm font-medium text-shell-foreground">Sua Barbearia</span>
-      <span className="ml-auto text-caption text-shell-muted">{quem}</span>
-    </div>
-  );
-}
-
 /** Atendimento/[id] no celular: o que foi feito, o total e a ação. */
 export function AtendimentoNoCelular() {
   return (
-    <div className="min-h-full">
-      <HeaderCelular />
+    <div className="min-h-full pb-20">
+      <TopoCelular />
+      <AbasCelular ativa="Atender" />
       <div className="px-5 pt-5">
         <div className="lp-cel-item flex items-start justify-between gap-3" style={{ ["--n" as string]: 0 }}>
           <div className="min-w-0">
@@ -851,8 +832,9 @@ export function ClienteNoCelular() {
     { data: "30 jul 26", oque: "Corte Degradê", quem: "Marcus", valor: 45 },
   ];
   return (
-    <div className="min-h-full">
-      <HeaderCelular />
+    <div className="min-h-full pb-20">
+      <TopoCelular />
+      <AbasCelular ativa="Clientes" />
       <div className="px-5 pt-5">
         <p className="lp-cel-item text-page-title text-foreground" style={{ ["--n" as string]: 0 }}>
           Bruno Alves

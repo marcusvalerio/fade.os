@@ -1,41 +1,64 @@
 import { cn } from "@/lib/cn";
 import { CortexMark } from "@/components/ui/cortex-mark";
+import { Wordmark } from "@/components/ui/wordmark";
 import {
   IconeInicio,
   IconeAgenda,
-  IconeClientes,
-  IconeNegocio,
-  IconeCatalogo,
-  IconeEquipe,
+  IconeAtendimento,
+  IconeVenda,
+  IconeCaixa,
+  IconeRecibo,
   IconeFinanceiro,
+  IconeComissoes,
+  IconeClientes,
+  IconeServicos,
+  IconeProdutos,
+  IconeEstoque,
+  IconeEquipe,
   IconeConfiguracoes,
+  IconeAjuda,
+  IconeSino,
 } from "@/components/ui/nav-icons";
 
 /**
  * Molduras do produto na landing.
  *
- * `ProductWindow` não é uma "janela de sistema operacional com três
- * bolinhas": é o chrome real do CORTEX — o trilho recolhido da sidebar
- * (components/app-nav.tsx, estado `collapsed`, mesmos ícones e o item ativo
- * em Kahu Blue) e o header escuro da barbearia — com o conteúdo no
- * registro claro, como a barbearia vê o produto.
+ * `ProductWindow` é o chrome real do CORTEX depois do redesenho
+ * (components/app-nav.tsx): a sidebar recolhida, com os itens nos grupos
+ * Dia a dia, Dinheiro e Cadastros separados por um fio, o item ativo com
+ * fundo discreto, ícone em azul e o quadrado da marca; no rodapé,
+ * Configurações, Ajuda, o sino e a conta. No computador NADA fica acima do
+ * conteúdo — a página começa no próprio título. No celular, a faixa fina
+ * com menu, marca, barbearia e sino.
  *
  * Tudo aqui é ilustração: `inert` tira a moldura da ordem de tabulação e da
- * árvore de acessibilidade (nada nela é clicável de verdade), e a
- * `figcaption` descreve a tela para leitor de tela.
+ * árvore de acessibilidade, e a `figcaption` descreve a tela.
  */
 
-export type AreaProduto = "inicio" | "agenda" | "clientes" | "negocio" | "catalogo" | "equipe" | "financeiro";
+export type AreaProduto = "inicio" | "agenda" | "atendimento" | "caixa" | "financeiro" | "clientes" | "equipe";
 
-const TRILHO: { area: AreaProduto | "config"; Icone: (p: { className?: string }) => React.ReactElement }[] = [
-  { area: "inicio", Icone: IconeInicio },
-  { area: "agenda", Icone: IconeAgenda },
-  { area: "clientes", Icone: IconeClientes },
-  { area: "negocio", Icone: IconeNegocio },
-  { area: "catalogo", Icone: IconeCatalogo },
-  { area: "equipe", Icone: IconeEquipe },
-  { area: "financeiro", Icone: IconeFinanceiro },
-  { area: "config", Icone: IconeConfiguracoes },
+type Icone = (p: { className?: string }) => React.ReactElement;
+
+const GRUPOS: { area?: AreaProduto; Icone: Icone }[][] = [
+  [
+    { area: "inicio", Icone: IconeInicio },
+    { area: "agenda", Icone: IconeAgenda },
+    { area: "atendimento", Icone: IconeAtendimento },
+    { Icone: IconeVenda },
+  ],
+  [
+    { area: "caixa", Icone: IconeCaixa },
+    { Icone: IconeRecibo },
+    { area: "financeiro", Icone: IconeFinanceiro },
+    { Icone: IconeComissoes },
+  ],
+  [
+    { area: "clientes", Icone: IconeClientes },
+    { Icone: IconeServicos },
+    { Icone: IconeProdutos },
+    { Icone: IconeEstoque },
+    { area: "equipe", Icone: IconeEquipe },
+  ],
 ];
 
 export function ProductWindow({
@@ -57,40 +80,93 @@ export function ProductWindow({
       <figcaption className="sr-only">{descricao}</figcaption>
       <div className="lp-window" inert>
         <div className="lp-window-rail">
-          {/* Igual à sidebar recolhida do produto: da marca, sobra o quadrado. */}
-          <span className="mb-3.5 mt-1 flex h-5 items-center">
+          <span className="mb-2 mt-0.5 flex h-5 items-center">
             <CortexMark size={11} />
           </span>
-          {TRILHO.map(({ area: a, Icone }) => (
-            <span key={a} className="lp-window-rail-item" data-active={a === area ? "" : undefined}>
-              <Icone className="size-4" />
+          {GRUPOS.map((grupo, g) => (
+            <span key={g} className="flex flex-col items-center gap-px">
+              {g > 0 && <span aria-hidden className="lp-window-rail-fio" />}
+              {grupo.map(({ area: a, Icone }, i) => (
+                <span key={i} className="lp-window-rail-item" data-active={a && a === area ? "" : undefined}>
+                  <Icone className="size-3.5" />
+                </span>
+              ))}
             </span>
           ))}
-        </div>
-        <div className="lp-window-header">
-          <span className="flex items-center gap-3 min-w-0">
-            <span aria-hidden className="lp-window-burger flex-col gap-0.75">
-              <span className="block h-px w-3.5 bg-current" />
-              <span className="block h-px w-3.5 bg-current" />
-              <span className="block h-px w-3.5 bg-current" />
+          <span className="mt-auto flex flex-col items-center gap-px pt-2 border-t border-shell-border">
+            <span className="lp-window-rail-item"><IconeConfiguracoes className="size-3.5" /></span>
+            <span className="lp-window-rail-item"><IconeAjuda className="size-3.5" /></span>
+            <span className="lp-window-rail-item relative">
+              <IconeSino className="size-3.5" />
             </span>
-            <span className="text-body-sm font-medium truncate">Sua Barbearia</span>
-          </span>
-          <span className="flex items-center gap-2 shrink-0">
-            <span className="hidden sm:inline text-caption text-shell-muted">
-              Unidade Centro
-            </span>
-            <span
-              className="size-6 rounded-full border grid place-items-center text-micro font-medium"
-              style={{ borderColor: "var(--shell-border)", background: "var(--surface-muted)", color: "var(--shell-foreground)" }}
-            >
+            <span className="mt-1 size-6 rounded-xs grid place-items-center bg-surface-muted text-[0.5625rem] font-semibold text-shell-foreground">
               MA
             </span>
+          </span>
+        </div>
+        <div className="lp-window-header">
+          <span className="flex items-center gap-2.5 min-w-0">
+            <span aria-hidden className="flex flex-col gap-0.75">
+              <span className="block h-px w-3.5 bg-current" />
+              <span className="block h-px w-3.5 bg-current" />
+              <span className="block h-px w-2.5 bg-current" />
+            </span>
+            <Wordmark tamanho="sm" />
+          </span>
+          <span className="flex items-center gap-2.5 min-w-0">
+            <span className="truncate text-caption text-shell-muted">Sua Barbearia</span>
+            <IconeSino className="size-4 shrink-0" />
           </span>
         </div>
         <div className={cn("lp-window-body", corpoClassName)}>{children}</div>
       </div>
     </figure>
+  );
+}
+
+/** A faixa fina do topo do app no celular: menu, marca, barbearia e sino. */
+export function TopoCelular({ empresa = "Sua Barbearia" }: { empresa?: string }) {
+  return (
+    <div className="flex items-center gap-2.5 h-14 px-4 bg-shell-bg text-shell-foreground">
+      <span aria-hidden className="flex flex-col gap-1">
+        <span className="block h-px w-4.5 bg-current" />
+        <span className="block h-px w-4.5 bg-current" />
+        <span className="block h-px w-3 bg-current" />
+      </span>
+      <Wordmark tamanho="sm" />
+      <span className="ml-auto min-w-0 truncate text-caption text-shell-muted">{empresa}</span>
+      <IconeSino className="size-5 shrink-0" />
+    </div>
+  );
+}
+
+const ABAS_BARBEIRO: { rotulo: string; Icone: Icone }[] = [
+  { rotulo: "Agenda", Icone: IconeAgenda },
+  { rotulo: "Atender", Icone: IconeAtendimento },
+  { rotulo: "Clientes", Icone: IconeClientes },
+  { rotulo: "Comissões", Icone: IconeComissoes },
+];
+
+/** A barra de abas fixa embaixo, como o barbeiro vê (app-nav.tsx, AbasDoCelular). */
+export function AbasCelular({ ativa }: { ativa: "Agenda" | "Atender" | "Clientes" | "Comissões" }) {
+  const item = "flex min-h-16 flex-col items-center justify-center gap-1 text-caption";
+  return (
+    <div className="absolute inset-x-0 bottom-0 z-[2] grid grid-cols-5 border-t border-border bg-surface/95 backdrop-blur">
+      {ABAS_BARBEIRO.map(({ rotulo, Icone }) => (
+        <span key={rotulo} className={cn(item, rotulo === ativa ? "font-bold text-info-ink" : "text-muted")}>
+          <Icone className="size-5.5" />
+          {rotulo}
+        </span>
+      ))}
+      <span className={cn(item, "text-muted")}>
+        <svg viewBox="0 0 24 24" className="size-5.5" fill="currentColor" aria-hidden>
+          <circle cx="5" cy="12" r="1.8" />
+          <circle cx="12" cy="12" r="1.8" />
+          <circle cx="19" cy="12" r="1.8" />
+        </svg>
+        Mais
+      </span>
+    </div>
   );
 }
 
